@@ -34,28 +34,7 @@ Socket.IO
 Development Tools
 Create React App
 Git & GitHub
-📂 Project Structure
-realtime-code-editor/
-│
-├── public/
-│
-├── src/
-│   ├── components/
-│   │   ├── Client.js
-│   │   └── Editor.js
-│   │
-│   ├── pages/
-│   │   ├── Home.js
-│   │   └── EditorPage.js
-│   │
-│   ├── Actions.js
-│   ├── socket.js
-│   └── App.js
-│
-├── server.js
-├── package.json
-├── package-lock.json
-└── README.md
+
 ⚙️ Installation
 
 Clone the repository:
@@ -81,6 +60,8 @@ If your project uses a separate backend development command, start the Node.js s
 The application currently runs locally on:
 
 http://localhost:5000
+
+
 🔄 How It Works
 A user opens the application.
 The user creates or joins a coding room.
