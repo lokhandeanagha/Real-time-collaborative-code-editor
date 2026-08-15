@@ -6,8 +6,12 @@ import 'codemirror/mode/javascript/javascript';
 import 'codemirror/addon/edit/closetag';
 import 'codemirror/addon/edit/closebrackets';
 import ACTIONS from '../Actions';
+import 'codemirror/mode/javascript/javascript';
+import 'codemirror/mode/python/python';
+import 'codemirror/mode/clike/clike';
+import 'codemirror/mode/php/php';
 
-const Editor = ({ socketRef, roomId, onCodeChange }) => {
+const Editor = ({ socketRef, roomId, language, username, onCodeChange }) => {
     const editorRef = useRef(null);
     useEffect(() => {
         async function init() {
@@ -22,6 +26,17 @@ const Editor = ({ socketRef, roomId, onCodeChange }) => {
                 }
             );
 
+            editorRef.current.on('cursorActivity', () => {
+                const cursor = editorRef.current.getCursor();
+
+                socketRef.current.emit(ACTIONS.CURSOR_CHANGE, {
+                    roomId,
+                    username,
+                    line: cursor.line + 1,
+                    ch: cursor.ch,
+                });
+            });
+
             editorRef.current.on('change', (instance, changes) => {
                 const { origin } = changes;
                 const code = instance.getValue();
@@ -31,11 +46,47 @@ const Editor = ({ socketRef, roomId, onCodeChange }) => {
                         roomId,
                         code,
                     });
+
+                     socketRef.current.emit(ACTIONS.ACTIVE_EDITOR, {
+                        roomId,
+                        username,
+                    });
+
+                    socketRef.current.emit(ACTIONS.TYPING, {
+                        roomId,
+                        username,
+                    });
+                    clearTimeout(window.typingTimeout);
+
+                    window.typingTimeout = setTimeout(() => {
+                        socketRef.current.emit(ACTIONS.STOP_TYPING, {
+                            roomId,
+                        });
+                    }, 2000);
                 }
             });
         }
         init();
     }, []);
+
+
+    useEffect(() => {
+        if (!editorRef.current) return;
+
+        const modeMap = {
+            javascript: 'javascript',
+            python: 'python',
+            cpp: 'text/x-c++src',
+            java: 'text/x-java',
+            csharp: 'text/x-csharp',
+            php: 'php',
+        };
+
+        editorRef.current.setOption(
+            'mode',
+            modeMap[language] || 'javascript'
+        );
+    }, [language]);
 
     useEffect(() => {
         if (socketRef.current) {
@@ -55,3 +106,4 @@ const Editor = ({ socketRef, roomId, onCodeChange }) => {
 };
 
 export default Editor;
+

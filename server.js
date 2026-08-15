@@ -7,6 +7,10 @@ const ACTIONS = require('./src/Actions');
 
 const server = http.createServer(app);
 const io = new Server(server);
+const roomLanguageMap = {};
+const axios = require('axios');
+
+// app.use(express.json());
 
 app.use(express.static('build'));
 app.use((req, res, next) => {
@@ -32,6 +36,10 @@ io.on('connection', (socket) => {
     socket.on(ACTIONS.JOIN, ({ roomId, username }) => {
         userSocketMap[socket.id] = username;
         socket.join(roomId);
+
+        io.to(socket.id).emit(ACTIONS.LANGUAGE_CHANGE, {
+            language: roomLanguageMap[roomId] || 'javascript',
+        });
         const clients = getAllConnectedClients(roomId);
         clients.forEach(({ socketId }) => {
             io.to(socketId).emit(ACTIONS.JOINED, {
@@ -61,7 +69,42 @@ io.on('connection', (socket) => {
         delete userSocketMap[socket.id];
         socket.leave();
     });
+
+    socket.on(ACTIONS.TYPING, ({ roomId, username }) => {
+        
+    socket.in(roomId).emit(ACTIONS.TYPING, {
+        username,
+    });
+});
+
+socket.on(ACTIONS.STOP_TYPING, ({ roomId }) => {
+    socket.in(roomId).emit(ACTIONS.STOP_TYPING);
+});
+
+socket.on(ACTIONS.CURSOR_CHANGE, (data) => {
+    socket.in(data.roomId).emit(
+        ACTIONS.CURSOR_CHANGE,
+        data
+    );
+});
+socket.on(ACTIONS.LANGUAGE_CHANGE, ({ roomId, language }) => {
+    console.log('Language changed:', language);
+    roomLanguageMap[roomId] = language;
+    socket.in(roomId).emit(ACTIONS.LANGUAGE_CHANGE, {
+        language,
+    });
+});
+
+socket.on(ACTIONS.ACTIVE_EDITOR, ({ roomId, username }) => {
+    socket.in(roomId).emit(ACTIONS.ACTIVE_EDITOR, {
+        username,
+    });
+});
 });
 
 const PORT = process.env.PORT || 5000;
+
+app.use(express.json());
+
+
 server.listen(PORT, () => console.log(`Listening on port ${PORT}`));
