@@ -124,7 +124,7 @@ const EditorPage = () => {
             socketRef.current?.off(ACTIONS.LANGUAGE_CHANGE);
             socketRef.current?.disconnect();
         };
-    }, []);
+    }, [roomId, location.state?.username, reactNavigator]);
 
 
    
