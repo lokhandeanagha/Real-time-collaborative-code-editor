@@ -322,7 +322,9 @@ const handleCodeChange = useCallback((code) => {
     roomId={roomId}
     language={language}
     username={location.state?.username}
-    onCodeChange={handleCodeChange}
+    onCodeChange={(code) => {
+        codeRef.current = code;
+    }}
 />
 
     
